@@ -1,6 +1,8 @@
 # Weekly version-update PRs on top of the security alerts GitHub already raises.
-# Minor/patch bumps are grouped per ecosystem so they land as one PR each;
-# majors still come one by one so they can be reviewed on their own.
+# Minor/patch bumps are grouped per ecosystem so they land as one PR each.
+# Major bumps of app dependencies and base images are skipped: they need code
+# changes and are done as planned migrations. `ignore` only affects version
+# updates, so Dependabot security updates still arrive for any version.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,6 +11,9 @@ updates:
     groups:
       frontend-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: pip
     directory: /backend
@@ -16,11 +21,18 @@ updates:
     groups:
       backend-minor:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directories: [/backend, /frontend, /updater, /caddy]
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
+  # CI actions: majors still come one by one; CI itself exercises them.
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
